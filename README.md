@@ -13,7 +13,14 @@ Works with **Claude Code**, **OpenAI Codex / ChatGPT**, **Cursor**, **Windsurf**
 
 ## Quick Install
 
-Copy `SKILL.md` into your agent's skills directory:
+### One-Command Auto-Install
+Auto-detects installed agent directories (`~/.claude`, `~/.codex`, `~/.opencode`, `~/.agents`):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/lZXGl/model-tier-advisor/main/install.sh | sh
+```
+
+Or install manually into a specific agent's skills directory:
 
 | Agent | Install Command |
 | :--- | :--- |

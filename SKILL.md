@@ -50,7 +50,11 @@ Evaluate each incoming request in order:
 1. **Cheap Eyes First (`[🟢]` Before `[🔴]`):**
    * Before reading a large codebase on a Frontier model, dispatch a `[🟢]` read-only worker to locate exact file paths, symbol names, and line ranges.
    * The `[🔴]` model then reads only those targeted slices.
-2. **Write-to-Disk, Manifest-Only Return (Saves 60–80% Context):**
+2. **Context-Budget Trigger:**
+   * If a subtask requires reading **>5 files or >1,500 lines**, offload it to a fresh subagent (`[🟢]` for discovery, `[🟡]` for bounded edits) so the main conversation window stays lean.
+3. **Parallel Fan-Out Threshold:**
+   * When a task spans **3+ independent files, modules, or tracks**, automatically fan out parallel `[🟡]` workers (isolated workspaces if editing code) instead of running them sequentially.
+4. **Write-to-Disk, Manifest-Only Return (Saves 60–80% Context):**
    * Worker subagents write files directly to disk and run verification commands in their own workspace.
    * Workers must **never** paste full file contents, large diffs, or raw logs back to the orchestrator.
    * Every worker returns a **5–8 line manifest**:
@@ -58,12 +62,12 @@ Evaluate each incoming request in order:
      * Files created or modified (paths only)
      * Verification / test exit status
      * Blockers or open decisions (if any)
-3. **Strict Anti-Waste Rule:**
+5. **Strict Anti-Waste Rule:**
    * Never use `[🔴]` to scan directories, read dozens of files, parse verbose CI logs, copy assets, or write repetitive boilerplate.
-4. **Smart Escalation & Quota Fallback:**
+6. **Smart Escalation & Quota Fallback:**
    * **Escalate up**: If a `[🟢]` or `[🟡]` worker fails the same issue twice, stop retrying and escalate to `[🔴]` with the exact failure context.
    * **Rotate sideways**: If your primary `[🔴]` or `[🟡]` provider hits rate limits or quota, switch to an equivalent-tier model from a different quota pool rather than aborting.
-5. **Post-Completion Summary:**
+7. **Post-Completion Summary:**
    * Report: what was done (with tier badge), files touched, and test/verification outcome.
 
 ---
