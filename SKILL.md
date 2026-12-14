@@ -12,13 +12,13 @@ Routes every task to the cheapest model tier that can reliably complete it—pro
 
 Never hardcode vendor codenames. At session start, map these three tiers to whatever models your current agent exposes:
 
-| Badge | Tier | Role | Antigravity (`agy`) Mapping | Other Agents (Examples) |
-| :--- | :--- | :--- | :--- | :--- |
-| **`[🔴]`** | **Frontier / High** | Architecture, multi-system refactors, DB/security design, hard debugging (after 2+ failed tries) | Main `gemini-4-neon-medium` · `invoke_subagent`: `inherit`/`pro` · `swarm`: `gemini-4-neon-high`/`xhigh`, `gemini-4-carbon-high`, `claude-opus-5-5-high`/`medium` | Claude Opus, o3 / GPT-5 (high), DeepSeek-R1 |
-| **`[🟡]`** | **Standard / Mid** | Routine features, UI/API components, unit tests, bounded refactoring, parallel tracks | `invoke_subagent`: `flash` *(alias)* · `swarm`: `gemini-4-hydrogen-medium`/`high`, `gemini-4-carbon-medium`, `claude-sonnet-5-5-medium`/`high` | Claude Sonnet, GPT-4.1 / GPT-5-mini, Qwen-Coder |
-| **`[🟢]`** | **Fast / Utility** | Codebase scans, grep/file discovery, log parsing, doc lookups, file copies, test runs | `invoke_subagent`: `flash_lite` *(alias)* · `swarm`: `gemini-4-hydrogen-low`, `claude-sonnet-5-5-low` | Claude Haiku, GPT-4.1-mini/nano, local small models |
+| Badge | Tier | Role | Example Models (Any Agent) |
+| :--- | :--- | :--- | :--- |
+| **`[🔴]`** | **Frontier / High** | Architecture, multi-system refactors, DB/security design, hard debugging (after 2+ failed tries) | Claude Opus, o3 / GPT-5 (`high`), Gemini Pro / Neon / Carbon (`high`/`xhigh`), DeepSeek-R1 |
+| **`[🟡]`** | **Standard / Mid** | Routine features, UI/API components, unit tests, bounded refactoring, parallel tracks | Claude Sonnet, GPT-4.1 / GPT-5-mini, Gemini Hydrogen (`medium`/`high`), Qwen-Coder |
+| **`[🟢]`** | **Fast / Utility** | Codebase scans, grep/file discovery, log parsing, doc lookups, file copies, test runs | Claude Haiku / Sonnet (`low`), GPT-4.1-mini / nano, Gemini Hydrogen (`low`), local small models |
 
-> **Antigravity (`agy`) Quota & Live Model Rule:** All Gemini 4 models (`neon`, `carbon`, `hydrogen`, `orchestrator*`) share one quota pool, while **Claude 5.5** (`opus`, `sonnet`) is a separate pool—rotate sideways to Claude 5.5 when Gemini quota is tight. Always verify exact `swarm` IDs via `swarm(action="models")` if unsure, and treat `flash`/`flash_lite` in `invoke_subagent` as runtime tier aliases. If an environment only exposes effort levels (`low` / `medium` / `high`), map `[🟢]` → `low`, `[🟡]` → `medium`, and `[🔴]` → `high`.
+> **Live Discovery & Effort-Level Fallback:** Never assume deprecated model IDs still exist—query your agent's live model list when pinning exact worker IDs. If your environment exposes effort levels (`low` / `medium` / `high`) rather than a separate lite/flash model, map `[🟢]` → `low`, `[🟡]` → `medium`, and `[🔴]` → `high`. Rotate sideways to a separate provider quota pool when your primary pool gets tight.
 
 ---
 
