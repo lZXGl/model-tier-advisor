@@ -12,13 +12,13 @@ Routes every task to the cheapest model tier that can reliably complete it—pro
 
 Never hardcode vendor codenames. At session start, map these three tiers to whatever models your current agent exposes:
 
-| Badge | Tier | Role | Example Public Models (Update to Current) |
-| :--- | :--- | :--- | :--- |
-| **`[🔴]`** | **Frontier / High** | Architecture, multi-system refactors, DB/security design, hard debugging (after 2+ failed tries) | Claude Opus, OpenAI o3 / GPT-5 (high reasoning), Gemini Pro / flagship (`high`/`xhigh`), DeepSeek-R1 |
-| **`[🟡]`** | **Standard / Mid** | Routine features, UI/API components, unit tests, bounded refactoring, parallel tracks | Claude Sonnet, GPT-4.1 / GPT-5-mini, fast-tier Gemini (`medium`/`high`), Qwen-Coder |
-| **`[🟢]`** | **Fast / Utility** | Codebase scans, grep/file discovery, log parsing, doc lookups, file copies, test runs | Claude Haiku / Sonnet (`low`), GPT-4.1-mini / nano, fast-tier Gemini (`low`), local small models |
+| Badge | Tier | Role | Antigravity (`agy`) Mapping | Other Agents (Examples) |
+| :--- | :--- | :--- | :--- | :--- |
+| **`[🔴]`** | **Frontier / High** | Architecture, multi-system refactors, DB/security design, hard debugging (after 2+ failed tries) | Main `gemini-4-neon-medium` · `invoke_subagent`: `inherit`/`pro` · `swarm`: `gemini-4-neon-high`/`xhigh`, `gemini-4-carbon-high`, `claude-opus-5-5-high`/`medium` | Claude Opus, o3 / GPT-5 (high), DeepSeek-R1 |
+| **`[🟡]`** | **Standard / Mid** | Routine features, UI/API components, unit tests, bounded refactoring, parallel tracks | `invoke_subagent`: `flash` *(alias)* · `swarm`: `gemini-4-hydrogen-medium`/`high`, `gemini-4-carbon-medium`, `claude-sonnet-5-5-medium`/`high` | Claude Sonnet, GPT-4.1 / GPT-5-mini, Qwen-Coder |
+| **`[🟢]`** | **Fast / Utility** | Codebase scans, grep/file discovery, log parsing, doc lookups, file copies, test runs | `invoke_subagent`: `flash_lite` *(alias)* · `swarm`: `gemini-4-hydrogen-low`, `claude-sonnet-5-5-low` | Claude Haiku, GPT-4.1-mini/nano, local small models |
 
-> **Live Model Discovery & Single-Family Fallback:** Never assume deprecated model IDs (e.g., older Flash/mini releases) still exist—query your agent's live model list when pinning exact worker IDs. If your environment only exposes effort levels (`low` / `medium` / `high`) rather than a separate lite/flash model, map `[🟢]` → `low`, `[🟡]` → `medium`, and `[🔴]` → `high`.
+> **Antigravity (`agy`) Quota & Live Model Rule:** All Gemini 4 models (`neon`, `carbon`, `hydrogen`, `orchestrator*`) share one quota pool, while **Claude 5.5** (`opus`, `sonnet`) is a separate pool—rotate sideways to Claude 5.5 when Gemini quota is tight. Always verify exact `swarm` IDs via `swarm(action="models")` if unsure, and treat `flash`/`flash_lite` in `invoke_subagent` as runtime tier aliases. If an environment only exposes effort levels (`low` / `medium` / `high`), map `[🟢]` → `low`, `[🟡]` → `medium`, and `[🔴]` → `high`.
 
 ---
 
@@ -29,7 +29,8 @@ Use whichever delegation mechanism your agent supports:
 * **Claude Code**: `Agent` / `Task` tool with `model: "haiku"` (`[🟢]`), `"sonnet"` (`[🟡]`), or `"opus"` (`[🔴]`); use `Explore` subagent for `[🟢]` read-only scans.
 * **Codex / ChatGPT Agents**: Delegate search/verification to smaller/fast models or low-reasoning workers; keep high-reasoning models for architecture and synthesis.
 * **Cursor / Windsurf / Cline**: Switch model selector or background agents per phase (`[🟢]` for indexing/grep, `[🟡]` for implementation, `[🔴]` for design/hard bugs).
-* **Gemini CLI / OpenCode / Antigravity**: Route via subagent tier aliases (`flash_lite` / `flash` / `pro` — mapped internally by the runtime) or query the live model list for exact worker IDs in multi-agent swarms (preferring `low` effort on the fast family for `[🟢]` and separate provider pools when quota is tight).
+* **Antigravity (`agy`)**: Use `invoke_subagent` (`Model: 'flash_lite' | 'flash' | 'inherit' | 'pro'`) for single delegations, and `swarm(action="add", model="...")` with exact live IDs (`gemini-4-neon-*`, `gemini-4-carbon-*`, `gemini-4-hydrogen-*`, `claude-opus-5-5-*`, `claude-sonnet-5-5-*`) for multi-track `/plan` builds or quota-pool rotation.
+* **Gemini CLI / OpenCode**: Route via subagent model tiers (`[🟢]` low/fast, `[🟡]` medium/standard, `[🔴]` high/pro).
 * **No Subagents Available**: Still apply the **Triage**, **Cheap Eyes**, **Escalation**, and **Plan Tagging** rules below to tell the user when to switch models or reasoning effort.
 
 ---

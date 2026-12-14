@@ -36,23 +36,25 @@ Or clone directly:
 git clone https://github.com/lZXGl/model-tier-advisor.git
 ```
 
-## Tier Matrix
+## Tier Matrix (Antigravity / `agy`)
 
-| Badge | Tier | Best For | Example Models |
-| :--- | :--- | :--- | :--- |
-| **`[🔴]`** | Frontier | Architecture, DB/security, hard debugging, multi-system refactors | Claude Opus, o3 / GPT-5 (high), Gemini Pro / flagship (`high`), DeepSeek-R1 |
-| **`[🟡]`** | Standard | Routine features, UI/API components, unit tests, parallel tracks | Claude Sonnet, GPT-4.1 / GPT-5-mini, fast-tier Gemini (`medium`) |
-| **`[🟢]`** | Fast / Utility | Codebase sweeps, log analysis, doc lookups, file ops, test runs | Claude Haiku / Sonnet (`low`), GPT-4.1-mini/nano, fast-tier Gemini (`low`) |
+| Badge | Tier | Best For | `agy` `invoke_subagent` | `agy` `swarm` Models |
+| :--- | :--- | :--- | :--- | :--- |
+| **`[🔴]`** | Frontier | Architecture, DB/security, hard debugging, multi-system refactors | `inherit` (Neon Medium), `pro` | `gemini-4-neon-high`/`xhigh`, `gemini-4-carbon-high`, `claude-opus-5-5-high`/`medium`, `gemini-pro-orchestrator*` |
+| **`[🟡]`** | Standard | Routine features, UI/API components, unit tests, parallel tracks | `flash` *(runtime alias)* | `gemini-4-hydrogen-medium`/`high`, `gemini-4-carbon-medium`, `claude-sonnet-5-5-medium`/`high` |
+| **`[🟢]`** | Fast / Utility | Codebase sweeps, log analysis, doc lookups, file ops, test runs | `flash_lite` *(runtime alias)* | `gemini-4-hydrogen-low`, `claude-sonnet-5-5-low` |
 
-## Customizing Model IDs
+> **Quota Pools in `agy`:** All Gemini 4 models (`neon`, `carbon`, `hydrogen`, `orchestrator*`) share one quota pool. **Claude 5.5** (`opus`, `sonnet`) uses a separate quota pool—rotate sideways to Claude 5.5 when Gemini quota is tight.
 
-Pin exact model IDs for your own stack by adding a small block to your `AGENTS.md` or `CLAUDE.md`:
+## Customizing Model IDs (`AGENTS.md`)
+
+Pin exact `agy` model IDs in your `AGENTS.md` (or swap in Claude Code / Codex / Cursor IDs if using another agent):
 
 ```markdown
-## Model Tier Overrides
-- [🔴] Frontier: claude-opus-4-6
-- [🟡] Standard: claude-sonnet-4-6
-- [🟢] Fast/Utility: claude-haiku-4-5
+## Model Tier Overrides (agy)
+- [🔴] Frontier: gemini-4-neon-high (fallback: claude-opus-5-5-high)
+- [🟡] Standard: gemini-4-hydrogen-medium (fallback: claude-sonnet-5-5-medium)
+- [🟢] Fast/Utility: gemini-4-hydrogen-low (fallback: claude-sonnet-5-5-low)
 ```
 
 ## License
