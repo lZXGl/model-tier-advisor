@@ -40,9 +40,9 @@ git clone https://github.com/lZXGl/model-tier-advisor.git
 
 | Badge | Tier | Best For | Example Models |
 | :--- | :--- | :--- | :--- |
-| **`[🔴]`** | Frontier | Architecture, DB/security, hard debugging, multi-system refactors | Claude Opus, o3 / GPT-5 (high), Gemini Pro, DeepSeek-R1 |
-| **`[🟡]`** | Standard | Routine features, UI/API components, unit tests, parallel tracks | Claude Sonnet, GPT-4.1 / GPT-5-mini, Gemini Flash |
-| **`[🟢]`** | Fast / Utility | Codebase sweeps, log analysis, doc lookups, file ops, test runs | Claude Haiku, GPT-4.1-mini/nano, Gemini Flash-Lite |
+| **`[🔴]`** | Frontier | Architecture, DB/security, hard debugging, multi-system refactors | Claude Opus, o3 / GPT-5 (high), Gemini Pro / flagship (`high`), DeepSeek-R1 |
+| **`[🟡]`** | Standard | Routine features, UI/API components, unit tests, parallel tracks | Claude Sonnet, GPT-4.1 / GPT-5-mini, fast-tier Gemini (`medium`) |
+| **`[🟢]`** | Fast / Utility | Codebase sweeps, log analysis, doc lookups, file ops, test runs | Claude Haiku / Sonnet (`low`), GPT-4.1-mini/nano, fast-tier Gemini (`low`) |
 
 ## Customizing Model IDs
 

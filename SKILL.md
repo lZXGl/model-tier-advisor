@@ -14,11 +14,11 @@ Never hardcode vendor codenames. At session start, map these three tiers to what
 
 | Badge | Tier | Role | Example Public Models (Update to Current) |
 | :--- | :--- | :--- | :--- |
-| **`[🔴]`** | **Frontier / High** | Architecture, multi-system refactors, DB/security design, hard debugging (after 2+ failed tries) | Claude Opus, OpenAI o3 / GPT-5 (high reasoning), Gemini Pro, DeepSeek-R1 |
-| **`[🟡]`** | **Standard / Mid** | Routine features, UI/API components, unit tests, bounded refactoring, parallel tracks | Claude Sonnet, GPT-4.1 / GPT-5-mini, Gemini Flash, Qwen-Coder |
-| **`[🟢]`** | **Fast / Utility** | Codebase scans, grep/file discovery, log parsing, doc lookups, file copies, test runs | Claude Haiku, GPT-4.1-mini / nano, Gemini Flash-Lite, local small models |
+| **`[🔴]`** | **Frontier / High** | Architecture, multi-system refactors, DB/security design, hard debugging (after 2+ failed tries) | Claude Opus, OpenAI o3 / GPT-5 (high reasoning), Gemini Pro / flagship (`high`/`xhigh`), DeepSeek-R1 |
+| **`[🟡]`** | **Standard / Mid** | Routine features, UI/API components, unit tests, bounded refactoring, parallel tracks | Claude Sonnet, GPT-4.1 / GPT-5-mini, fast-tier Gemini (`medium`/`high`), Qwen-Coder |
+| **`[🟢]`** | **Fast / Utility** | Codebase scans, grep/file discovery, log parsing, doc lookups, file copies, test runs | Claude Haiku / Sonnet (`low`), GPT-4.1-mini / nano, fast-tier Gemini (`low`), local small models |
 
-> **Single-Model Agent Fallback:** If your environment only exposes one model with adjustable reasoning effort (e.g., `low` / `medium` / `high`), map `[🟢]` → `low`, `[🟡]` → `medium`, and `[🔴]` → `high`.
+> **Live Model Discovery & Single-Family Fallback:** Never assume deprecated model IDs (e.g., older Flash/mini releases) still exist—query your agent's live model list when pinning exact worker IDs. If your environment only exposes effort levels (`low` / `medium` / `high`) rather than a separate lite/flash model, map `[🟢]` → `low`, `[🟡]` → `medium`, and `[🔴]` → `high`.
 
 ---
 
@@ -29,7 +29,7 @@ Use whichever delegation mechanism your agent supports:
 * **Claude Code**: `Agent` / `Task` tool with `model: "haiku"` (`[🟢]`), `"sonnet"` (`[🟡]`), or `"opus"` (`[🔴]`); use `Explore` subagent for `[🟢]` read-only scans.
 * **Codex / ChatGPT Agents**: Delegate search/verification to smaller/fast models or low-reasoning workers; keep high-reasoning models for architecture and synthesis.
 * **Cursor / Windsurf / Cline**: Switch model selector or background agents per phase (`[🟢]` for indexing/grep, `[🟡]` for implementation, `[🔴]` for design/hard bugs).
-* **Gemini CLI / OpenCode / Antigravity**: Route via subagent model tiers (`flash_lite` / `flash` / `pro` or exact worker model IDs in multi-agent swarms).
+* **Gemini CLI / OpenCode / Antigravity**: Route via subagent tier aliases (`flash_lite` / `flash` / `pro` — mapped internally by the runtime) or query the live model list for exact worker IDs in multi-agent swarms (preferring `low` effort on the fast family for `[🟢]` and separate provider pools when quota is tight).
 * **No Subagents Available**: Still apply the **Triage**, **Cheap Eyes**, **Escalation**, and **Plan Tagging** rules below to tell the user when to switch models or reasoning effort.
 
 ---
