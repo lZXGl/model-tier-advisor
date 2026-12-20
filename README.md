@@ -35,6 +35,8 @@ After installing, paste this once into your agent:
 Discover my live available models and thinking levels and configure model-tier-advisor
 ```
 
+The agent scans your live runtime models, organizes them into the 6-slot matrix (`[🔴 XHigh]` down to `[🟢 Low]`) with **Primary** and **Sideways Failover** models, writes the local mapping to `.model-tier.json` / `AGENTS.md`, and shows you the table to confirm or tweak.
+
 ## 2D Routing Matrix (`Tier × Thinking Level`)
 
 The advisor maps every task to the lowest `(Tier, Thinking Level)` pair discovered in your environment that can finish it reliably:
@@ -61,7 +63,19 @@ Override default thinking depth per repository using one of three profiles:
 ```json
 {
   "profile": "balanced",
-  "autoDiscover": true
+  "tiers": {
+    "🔴 XHigh": "<discovered-frontier-model (XHigh)>",
+    "🔴 High": "<discovered-frontier-model (High)>",
+    "🟡 High": "<discovered-standard-model (High)>",
+    "🟡 Medium": "<discovered-standard-model (Medium)>",
+    "🟢 Medium": "<discovered-fast-model (Medium)>",
+    "🟢 Low": "<discovered-fast-model (Low)>"
+  },
+  "failover": {
+    "🔴": "<discovered-alt-frontier-model (High)>",
+    "🟡": "<discovered-alt-standard-model (Medium)>",
+    "🟢": "<discovered-alt-fast-model (Low)>"
+  }
 }
 ```
 
@@ -73,9 +87,9 @@ Follow `model-tier-advisor` using the `balanced` profile.
 Auto-discover live models and thinking levels before dispatching subagents or workers.
 ```
 
-## Plan Mode (`/plan`) Workstream Routing
+## Plan Mode (`/plan`) & Multi-Step Planning Routing
 
-In `/plan`, the advisor builds a routing table that assigns each workstream to a live-discovered `(Model + Thinking Level)` before execution starts—regardless of which model the main chat is currently using:
+In `/plan` (or whenever planning a multi-step task), the advisor builds a routing table that assigns each part to a live-discovered `(Model + Thinking Level)` before execution starts—regardless of which model the main chat is currently using:
 
 | Workstream | Route | Live Assignment | Scope |
 |---|---|---|---|

@@ -21,6 +21,7 @@ Routes every task to the cheapest `(Model + Thinking Level)` that reliably solve
    * **`[🟢]` Fast / Utility**: Fastest, lowest-cost utility/search models in the live list.
 3. **Record exact live identifiers & ignore legacy aliases**: Keep the exact `(Model + Thinking Level)` strings returned by the runtime and note distinct provider pools for sideways failover. Ignore legacy/generic tier aliases in tool schemas whenever concrete live model identifiers are present—even if tool descriptions label generic aliases as defaults.
 4. **Single-family fallback**: If the runtime only exposes effort/thinking levels on one model family, map `[🟢]` → `Low`, `[🟡]` → `Medium`, and `[🔴]` → `High` / `XHigh`.
+5. **First-Install Auto-Configuration**: On first install or when asked to configure `model-tier-advisor`, automatically organize all discovered live models into the 6-slot table (`[🔴 XHigh]`, `[🔴 High]`, `[🟡 High]`, `[🟡 Medium]`, `[🟢 Medium]`, `[🟢 Low]`) with both **Primary Live Model** and **Sideways Failover** (an alternate model family/quota pool when available). Persist that mapping locally to `.model-tier.json` (`profile`, `tiers`, `failover`, `forbidLegacyAliases`) and/or the workspace instructions file (`AGENTS.md` / `CLAUDE.md` / `.cursorrules`), then display the table once so the user can tweak any slot. Re-scan automatically whenever live models change.
 
 ---
 
@@ -67,9 +68,9 @@ Or 4-line block in `AGENTS.md` / `CLAUDE.md` / `.cursorrules`:
 
 ---
 
-## 4. Plan Mode (`/plan`) Workstream Routing & Post-Approval Execution
+## 4. Plan Mode (`/plan`) & Multi-Step Planning Routing
 
-1. **Workstream Routing Table**: Start every `/plan` with a table mapping each workstream/milestone to its `[Tier Thinking]` badge and exact **live-discovered `(Model + Thinking Level)`** (adjusted by any active project profile):
+1. **Workstream Routing Table**: Whenever running `/plan` or planning any multi-step task, start with a table mapping each part/milestone to its `[Tier Thinking]` badge, exact **live-discovered `(Model + Thinking Level)`** (adjusted by any active project profile), and **Sideways Failover**:
 
 | Workstream / Milestone | Badge | Live-Discovered `(Model + Thinking Level)` | Execution |
 | :--- | :--- | :--- | :--- |
@@ -78,7 +79,7 @@ Or 4-line block in `AGENTS.md` / `CLAUDE.md` / `.cursorrules`:
 | API contracts & complex UI | `[🟡 High]` | `<live standard model (High)>` | Parallel isolated tracks |
 | Docs, unit tests & wiring | `[🟡 Medium]` | `<live standard model (Medium)>` | Parallel isolated tracks |
 
-2. **User Model Sign-Off & Override Gate**: Right after presenting the finished plan, explicitly show the user the per-part `(Model + Thinking Level)` routing summary in chat and invite them to swap or override any task's model or thinking level before execution starts (e.g., *"Want to change any part's model or thinking level before I begin?"*). Honor any user override verbatim.
+2. **Post-Plan Per-Part Breakdown & Override Gate**: Right after finishing the plan, immediately tell the user in chat which exact `(Model + Thinking Level)` will handle each part (e.g., *Part 1 → `<fast (Low)>`, Part 2 → `<frontier (XHigh)>`, Part 3 → `<standard (Medium)>`*) and ask if they want to swap any part's model or thinking level before execution starts. Honor any user override verbatim.
 3. **Main-Chat Independence**: Regardless of what model or thinking level the main chat is sitting on, once the plan (and any model overrides) are approved, the orchestrator (or a lightweight triage pass) dispatches subagents/swarm workers using those exact live `(Model + Thinking Level)` assignments.
 4. **Mid-Flight Re-Routing**: Dynamically escalate a workstream's tier or thinking level if complexity spikes or 2 attempts fail; downgrade immediately if a slice turns out trivial.
 
