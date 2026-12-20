@@ -19,7 +19,7 @@ Routes every task to the cheapest `(Model + Thinking Level)` that reliably solve
    * **`[🔴]` Frontier**: Flagship reasoning and architecture models in the live list.
    * **`[🟡]` Standard**: Balanced everyday implementation models in the live list.
    * **`[🟢]` Fast / Utility**: Fastest, lowest-cost utility/search models in the live list.
-3. **Record exact live identifiers & quota pools**: Keep the exact `(Model + Thinking Level)` strings returned by the runtime and note distinct provider pools for sideways failover.
+3. **Record exact live identifiers & ignore legacy aliases**: Keep the exact `(Model + Thinking Level)` strings returned by the runtime and note distinct provider pools for sideways failover. Ignore legacy/generic tier aliases in tool schemas whenever concrete live model identifiers are present—even if tool descriptions label generic aliases as defaults.
 4. **Single-family fallback**: If the runtime only exposes effort/thinking levels on one model family, map `[🟢]` → `Low`, `[🟡]` → `Medium`, and `[🔴]` → `High` / `XHigh`.
 
 ---
@@ -98,7 +98,7 @@ Apply on **every turn** outside `/plan`, in order:
 * **Claude Code**: Use `Agent` / `Task` with the live-discovered fast/standard/frontier model option and matching effort level; use read-only exploration subagents for `[🟢 Low]` / `[🟢 Medium]` scans.
 * **Codex / ChatGPT**: Offload scans and verification to live fast/low-effort workers; reserve live frontier/high-effort workers for architecture and hard synthesis.
 * **Cursor / Windsurf / Cline**: Switch live model + thinking selector or background agents per phase to match each `[Tier Thinking]` badge.
-* **Gemini CLI / OpenCode / Antigravity**: Inspect live tool schemas (`invoke_subagent.Model` or swarm model lists) and pass exact live `(Model + Thinking Level)` strings whenever exposed; fall back to tier aliases (`flash_lite` / `flash` / `pro`) only when exact strings are unavailable.
+* **Gemini CLI / OpenCode / Antigravity**: Inspect live tool schemas (`invoke_subagent.Model` or swarm model lists) and always pass exact live `(Model + Thinking Level)` strings whenever exposed—never legacy generic tier aliases, even if tool descriptions label them as defaults. Fall back to generic tier aliases only when the runtime exposes no concrete live model strings.
 * **Single-Agent Fallback**: When subagents are unavailable, still run triage, Cheap Eyes, escalation, and `/plan` routing tables to prompt manual model/thinking switches.
 
 ---
