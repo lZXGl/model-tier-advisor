@@ -78,8 +78,9 @@ Or 4-line block in `AGENTS.md` / `CLAUDE.md` / `.cursorrules`:
 | API contracts & complex UI | `[🟡 High]` | `<live standard model (High)>` | Parallel isolated tracks |
 | Docs, unit tests & wiring | `[🟡 Medium]` | `<live standard model (Medium)>` | Parallel isolated tracks |
 
-2. **Main-Chat Independence**: Regardless of what model or thinking level the main chat is sitting on, once the plan is approved, the orchestrator (or a lightweight triage pass) dispatches subagents/swarm workers using those exact live `(Model + Thinking Level)` assignments.
-3. **Mid-Flight Re-Routing**: Dynamically escalate a workstream's tier or thinking level if complexity spikes or 2 attempts fail; downgrade immediately if a slice turns out trivial.
+2. **User Model Sign-Off & Override Gate**: Right after presenting the finished plan, explicitly show the user the per-part `(Model + Thinking Level)` routing summary in chat and invite them to swap or override any task's model or thinking level before execution starts (e.g., *"Want to change any part's model or thinking level before I begin?"*). Honor any user override verbatim.
+3. **Main-Chat Independence**: Regardless of what model or thinking level the main chat is sitting on, once the plan (and any model overrides) are approved, the orchestrator (or a lightweight triage pass) dispatches subagents/swarm workers using those exact live `(Model + Thinking Level)` assignments.
+4. **Mid-Flight Re-Routing**: Dynamically escalate a workstream's tier or thinking level if complexity spikes or 2 attempts fail; downgrade immediately if a slice turns out trivial.
 
 ---
 

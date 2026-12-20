@@ -83,7 +83,7 @@ In `/plan`, the advisor builds a routing table that assigns each workstream to a
 | Frontend & UI | `[🟡 Medium]` | `<discovered-standard-model> + Medium` | Components, layout, responsive styles |
 | Research & Files | `[🟢 Low]` | `<discovered-fast-model> + Low` | Codebase scans, asset copies, log checks |
 
-Subagents and swarm workers are dispatched using those live assignments while the main session stays lean as the orchestrator.
+Right after finishing the plan, the agent presents this per-part routing breakdown in chat so you can swap any task's model or thinking level before approving. Once approved, subagents and swarm workers are dispatched using those exact live assignments (with your overrides) while the main session stays lean as the orchestrator.
 
 ## License
 
