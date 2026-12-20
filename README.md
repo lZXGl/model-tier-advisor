@@ -1,67 +1,89 @@
-# model-tier-advisor
+# model-tier-advisor (v2)
 
-A universal, agent-agnostic `SKILL.md` for routing AI coding tasks across **Frontier (`[🔴]`)**, **Standard (`[🟡]`)**, and **Fast/Utility (`[🟢]`)** model tiers.
-
-Works with **Claude Code**, **OpenAI Codex / ChatGPT**, **Cursor**, **Windsurf**, **Gemini CLI**, **OpenCode**, **Antigravity**, and any agent supporting the open `SKILL.md` convention.
-
-## Why Use It?
-
-* **Protects Frontier Quota:** Stops top-tier models from burning tokens on directory scans, log parsing, file copies, and boilerplate.
-* **Cuts Context Bloat by 60–80%:** Enforces *Cheap Eyes First* (fast model finds `file:line` targets) and *Manifest-Only Returns* (subagents write to disk and reply with a 5–8 line summary).
-* **Zero Vendor Lock-In:** Uses abstract capability tiers (`[🔴]` / `[🟡]` / `[🟢]`) instead of hardcoded model names, with clean adapters for every major agent platform.
-* **Smart Escalation:** Starts cheap, escalates to `[🔴]` after 2 failed attempts, and rotates quota pools on rate limits.
+Dynamic 2D routing (**Model Tier × Thinking Level**: `Low` / `Medium` / `High` / `XHigh`) for AI coding agents with **zero hardcoded model names**. Auto-discovers your live available models and thinking levels at install and session start, keeping Frontier quota for hard problems and delegating lighter work down-tier.
 
 ## Quick Install
 
-### One-Command Auto-Install
-Auto-detects installed agent directories (`~/.claude`, `~/.codex`, `~/.opencode`, `~/.agents`):
-
-```bash
+### macOS / Linux
+```sh
 curl -fsSL https://raw.githubusercontent.com/lZXGl/model-tier-advisor/main/install.sh | sh
 ```
 
-Or install manually into a specific agent's skills directory:
-
-| Agent | Install Command |
-| :--- | :--- |
-| **Claude Code** | `mkdir -p ~/.claude/skills/model-tier-advisor && cp SKILL.md ~/.claude/skills/model-tier-advisor/` |
-| **Codex CLI** | `mkdir -p ~/.codex/skills/model-tier-advisor && cp SKILL.md ~/.codex/skills/model-tier-advisor/` |
-| **OpenCode** | `mkdir -p ~/.opencode/skills/model-tier-advisor && cp SKILL.md ~/.opencode/skills/model-tier-advisor/` |
-| **Antigravity / Generic `.agents`** | `mkdir -p ~/.agents/skills/model-tier-advisor && cp SKILL.md ~/.agents/skills/model-tier-advisor/` |
-| **Cursor / Windsurf** | Copy `SKILL.md` into `.cursor/rules/model-tier-advisor.mdc` or reference it in your rules file |
-
-Or clone directly:
-
-```bash
-git clone https://github.com/lZXGl/model-tier-advisor.git
+### Windows (PowerShell)
+```powershell
+irm https://raw.githubusercontent.com/lZXGl/model-tier-advisor/main/install.ps1 | iex
 ```
 
-## Tier Matrix (Universal — Works with Any Agent)
+Both installers auto-detect installed agent directories (`~/.gemini/config`, `~/.claude`, `~/.codex`, `~/.opencode`, `~/.agents`) and fall back to `~/.agents` if none exist.
 
-| Badge | Tier | Best For | Example Models (Any Agent) |
-| :--- | :--- | :--- | :--- |
-| **`[🔴]`** | Frontier | Architecture, DB/security, hard debugging, multi-system refactors | Claude Opus, o3 / GPT-5 (`high`), Gemini Pro / Neon / Carbon (`high`), DeepSeek-R1 |
-| **`[🟡]`** | Standard | Routine features, UI/API components, unit tests, parallel tracks | Claude Sonnet, GPT-4.1 / GPT-5-mini, Gemini Hydrogen (`medium`/`high`), Qwen-Coder |
-| **`[🟢]`** | Fast / Utility | Codebase sweeps, log analysis, doc lookups, file ops, test runs | Claude Haiku / Sonnet (`low`), GPT-4.1-mini/nano, Gemini Hydrogen (`low`), local small models |
+### Manual Install
 
-### Antigravity (`agy`) Quick Mapping
+| Agent / Tool | Target Path |
+|---|---|
+| Gemini / Antigravity | `~/.gemini/config/skills/model-tier-advisor/SKILL.md` |
+| Claude Code | `~/.claude/skills/model-tier-advisor/SKILL.md` |
+| Codex CLI | `~/.codex/skills/model-tier-advisor/SKILL.md` |
+| OpenCode | `~/.opencode/skills/model-tier-advisor/SKILL.md` |
+| Generic / Multi-Agent | `~/.agents/skills/model-tier-advisor/SKILL.md` |
+| Cursor / Windsurf | Copy `SKILL.md` into `.cursor/rules/model-tier-advisor.mdc` or `.windsurf/rules/model-tier-advisor.md` |
 
-| Badge | `invoke_subagent` | `swarm` Live Models | Quota Pool Note |
-| :--- | :--- | :--- | :--- |
-| **`[🔴]`** | `inherit`, `pro` | `gemini-4-neon-high`/`xhigh`, `gemini-4-carbon-high`, `claude-opus-5-5-high`/`medium`, `gemini-pro-orchestrator*` | Rotate to Claude 5.5 when Gemini quota is tight |
-| **`[🟡]`** | `flash` *(alias)* | `gemini-4-hydrogen-medium`/`high`, `gemini-4-carbon-medium`, `claude-sonnet-5-5-medium`/`high` | Gemini 4 models share one pool; Claude 5.5 is separate |
-| **`[🟢]`** | `flash_lite` *(alias)* | `gemini-4-hydrogen-low`, `claude-sonnet-5-5-low` | Use `low` effort instead of deprecated standalone Flash IDs |
+### First-Run Auto-Discovery Prompt
 
-## Customizing Model IDs
+After installing, paste this once into your agent:
 
-Pin exact model IDs for your own stack in `AGENTS.md`, `CLAUDE.md`, or `.cursorrules`:
+```text
+Discover my live available models and thinking levels and configure model-tier-advisor
+```
+
+## 2D Routing Matrix (`Tier × Thinking Level`)
+
+The advisor maps every task to the lowest `(Tier, Thinking Level)` pair discovered in your environment that can finish it reliably:
+
+| Badge | Tier | Thinking | Best For |
+|---|---|---|---|
+| `[🔴 XHigh]` | Frontier | `XHigh` | Novel architecture, hard concurrency/math bugs, cross-repo refactors |
+| `[🔴 High]` | Frontier | `High` | Complex multi-file builds, API/schema design, security reviews |
+| `[🟡 High]` | Standard | `High` | Tricky single-module debugging, state logic, edge-case test suites |
+| `[🟡 Medium]` | Standard | `Medium` | Routine features, UI components, targeted edits, unit tests |
+| `[🟢 Medium]` | Fast / Utility | `Medium` | Small scripts, doc updates, log triage, config tweaks |
+| `[🟢 Low]` | Fast / Utility | `Low` | File scans, grep sweeps, copies, formatting, quick lookups |
+
+## Per-Project Thinking Profiles
+
+Override default thinking depth per repository using one of three profiles:
+
+- `lean`: Caps routine work at `Low`/`Medium` to maximize speed and preserve quota.
+- `balanced` *(default)*: Matches thinking depth proportionally to task complexity.
+- `deep`: Bumps architecture, debugging, and review tasks up one thinking level.
+
+### `.model-tier.json`
+
+```json
+{
+  "profile": "balanced",
+  "autoDiscover": true
+}
+```
+
+### `AGENTS.md` / `CLAUDE.md` Snippet
 
 ```markdown
-## Model Tier Overrides (Any Agent)
-- [🔴] Frontier: <high-tier-model-id>   # e.g., claude-opus-5-5-high | gemini-4-neon-high | gpt-5
-- [🟡] Standard: <mid-tier-model-id>    # e.g., claude-sonnet-5-5-medium | gemini-4-hydrogen-medium
-- [🟢] Fast/Utility: <fast-model-id>    # e.g., claude-haiku | gemini-4-hydrogen-low | gpt-4.1-mini
+## Model Routing
+Follow `model-tier-advisor` using the `balanced` profile.
+Auto-discover live models and thinking levels before dispatching subagents or workers.
 ```
+
+## Plan Mode (`/plan`) Workstream Routing
+
+In `/plan`, the advisor builds a routing table that assigns each workstream to a live-discovered `(Model + Thinking Level)` before execution starts—regardless of which model the main chat is currently using:
+
+| Workstream | Route | Live Assignment | Scope |
+|---|---|---|---|
+| Backend & Schema | `[🔴 High]` | `<discovered-frontier-model> + High` | API endpoints, migrations, auth |
+| Frontend & UI | `[🟡 Medium]` | `<discovered-standard-model> + Medium` | Components, layout, responsive styles |
+| Research & Files | `[🟢 Low]` | `<discovered-fast-model> + Low` | Codebase scans, asset copies, log checks |
+
+Subagents and swarm workers are dispatched using those live assignments while the main session stays lean as the orchestrator.
 
 ## License
 

@@ -1,95 +1,117 @@
 ---
 name: model-tier-advisor
 description: >-
-  Universal, agent-agnostic model routing and quota-optimization skill. Maps tasks across Frontier ([🔴]), Standard ([🟡]), and Fast/Utility ([🟢]) tiers for any AI coding agent (Claude Code, Codex/ChatGPT, Cursor, Gemini CLI, OpenCode, Antigravity, etc.) to preserve high-tier quota, cut token usage, and speed up parallel work.
+  Universal, zero-hardcoding model routing skill. Performs dynamic live model and thinking-level discovery, 2D Model x Thinking Level routing, per-project thinking profiles, and Plan Mode (/plan) workstream routing across any AI coding agent.
 ---
 
-# Skill: model-tier-advisor
+# Skill: model-tier-advisor (v2)
 
-Routes every task to the cheapest model tier that can reliably complete it—protecting Frontier quota, shrinking context bloat, and speeding up multi-step builds on **any** AI agent platform.
-
-## 1. The Three Capability Tiers
-
-Never hardcode vendor codenames. At session start, map these three tiers to whatever models your current agent exposes:
-
-| Badge | Tier | Role | Example Models (Any Agent) |
-| :--- | :--- | :--- | :--- |
-| **`[🔴]`** | **Frontier / High** | Architecture, multi-system refactors, DB/security design, hard debugging (after 2+ failed tries) | Claude Opus, o3 / GPT-5 (`high`), Gemini Pro / Neon / Carbon (`high`/`xhigh`), DeepSeek-R1 |
-| **`[🟡]`** | **Standard / Mid** | Routine features, UI/API components, unit tests, bounded refactoring, parallel tracks | Claude Sonnet, GPT-4.1 / GPT-5-mini, Gemini Hydrogen (`medium`/`high`), Qwen-Coder |
-| **`[🟢]`** | **Fast / Utility** | Codebase scans, grep/file discovery, log parsing, doc lookups, file copies, test runs | Claude Haiku / Sonnet (`low`), GPT-4.1-mini / nano, Gemini Hydrogen (`low`), local small models |
-
-> **Live Discovery & Effort-Level Fallback:** Never assume deprecated model IDs still exist—query your agent's live model list when pinning exact worker IDs. If your environment exposes effort levels (`low` / `medium` / `high`) rather than a separate lite/flash model, map `[🟢]` → `low`, `[🟡]` → `medium`, and `[🔴]` → `high`. Rotate sideways to a separate provider quota pool when your primary pool gets tight.
+Routes every task to the cheapest `(Model + Thinking Level)` that reliably solves it—preserving Frontier quota, shrinking context bloat, and accelerating parallel execution on **any** AI coding agent.
 
 ---
 
-## 2. Platform Dispatch Adapters
+## 1. Live Model & Thinking Discovery (Zero Hardcoding)
 
-Use whichever delegation mechanism your agent supports:
+**Never hardcode model names or vendor codenames.** At install/first-run, session start, and whenever a new model appears in live tool schemas or model lists:
 
-* **Claude Code**: `Agent` / `Task` tool with `model: "haiku"` (`[🟢]`), `"sonnet"` (`[🟡]`), or `"opus"` (`[🔴]`); use `Explore` subagent for `[🟢]` read-only scans.
-* **Codex / ChatGPT Agents**: Delegate search/verification to smaller/fast models or low-reasoning workers; keep high-reasoning models for architecture and synthesis.
-* **Cursor / Windsurf / Cline**: Switch model selector or background agents per phase (`[🟢]` for indexing/grep, `[🟡]` for implementation, `[🔴]` for design/hard bugs).
-* **Antigravity (`agy`)**: Use `invoke_subagent` (`Model: 'flash_lite' | 'flash' | 'inherit' | 'pro'`) for single delegations, and `swarm(action="add", model="...")` with exact live IDs (`gemini-4-neon-*`, `gemini-4-carbon-*`, `gemini-4-hydrogen-*`, `claude-opus-5-5-*`, `claude-sonnet-5-5-*`) for multi-track `/plan` builds or quota-pool rotation.
-* **Gemini CLI / OpenCode**: Route via subagent model tiers (`[🟢]` low/fast, `[🟡]` medium/standard, `[🔴]` high/pro).
-* **No Subagents Available**: Still apply the **Triage**, **Cheap Eyes**, **Escalation**, and **Plan Tagging** rules below to tell the user when to switch models or reasoning effort.
-
----
-
-## 3. Every-Turn Decision Tree
-
-Evaluate each incoming request in order:
-
-1. **Quick edit (<15s, single known file)** → Handle directly in the main session (skip delegation overhead).
-2. **Search / directory sweep / log review / file copy / test run** → Offload to **`[🟢]`** immediately. Never burn Frontier tokens on grunt work.
-3. **Routine feature / UI component / boilerplate / test suite** → Offload to **`[🟡]`** (especially when running multiple tracks in parallel).
-4. **Architecture / complex debugging / cross-cutting refactor** → Run **`[🟢]` Cheap Eyes** first to pinpoint exact `file:line` targets, then execute with **`[🔴]`**.
+1. **Introspect live availability**: Inspect exposed models and thinking/effort levels (`Low`, `Medium`, `High`, `XHigh`) from subagent tool schemas, swarm model lists, or agent settings.
+2. **Slot dynamically into 3 capability tiers**:
+   * **`[🔴]` Frontier**: Flagship reasoning and architecture models in the live list.
+   * **`[🟡]` Standard**: Balanced everyday implementation models in the live list.
+   * **`[🟢]` Fast / Utility**: Fastest, lowest-cost utility/search models in the live list.
+3. **Record exact live identifiers & quota pools**: Keep the exact `(Model + Thinking Level)` strings returned by the runtime and note distinct provider pools for sideways failover.
+4. **Single-family fallback**: If the runtime only exposes effort/thinking levels on one model family, map `[🟢]` → `Low`, `[🟡]` → `Medium`, and `[🔴]` → `High` / `XHigh`.
 
 ---
 
-## 4. Core Token-Saving Protocols
+## 2. 2D Routing Matrix (`Tier × Thinking Level`)
 
-1. **Cheap Eyes First (`[🟢]` Before `[🔴]`):**
-   * Before reading a large codebase on a Frontier model, dispatch a `[🟢]` read-only worker to locate exact file paths, symbol names, and line ranges.
-   * The `[🔴]` model then reads only those targeted slices.
-2. **Context-Budget Trigger:**
-   * If a subtask requires reading **>5 files or >1,500 lines**, offload it to a fresh subagent (`[🟢]` for discovery, `[🟡]` for bounded edits) so the main conversation window stays lean.
-3. **Parallel Fan-Out Threshold:**
-   * When a task spans **3+ independent files, modules, or tracks**, automatically fan out parallel `[🟡]` workers (isolated workspaces if editing code) instead of running them sequentially.
-4. **Write-to-Disk, Manifest-Only Return (Saves 60–80% Context):**
-   * Worker subagents write files directly to disk and run verification commands in their own workspace.
-   * Workers must **never** paste full file contents, large diffs, or raw logs back to the orchestrator.
-   * Every worker returns a **5–8 line manifest**:
-     * Action completed + tier badge (`[🔴]` / `[🟡]` / `[🟢]`)
-     * Files created or modified (paths only)
-     * Verification / test exit status
-     * Blockers or open decisions (if any)
-5. **Strict Anti-Waste Rule:**
-   * Never use `[🔴]` to scan directories, read dozens of files, parse verbose CI logs, copy assets, or write repetitive boilerplate.
-6. **Smart Escalation & Quota Fallback:**
-   * **Escalate up**: If a `[🟢]` or `[🟡]` worker fails the same issue twice, stop retrying and escalate to `[🔴]` with the exact failure context.
-   * **Rotate sideways**: If your primary `[🔴]` or `[🟡]` provider hits rate limits or quota, switch to an equivalent-tier model from a different quota pool rather than aborting.
-7. **Post-Completion Summary:**
-   * Report: what was done (with tier badge), files touched, and test/verification outcome.
+Tag tasks with the compact `[Tier Thinking]` badge:
+
+| Badge | Tier × Thinking | Target Workloads |
+| :--- | :--- | :--- |
+| **`[🔴 XHigh]`** | Frontier × XHigh | Complex system/distributed architecture, DB schema & migration design, security/auth hardening, bugs failing after 2 attempts |
+| **`[🔴 High]`** | Frontier × High | Core backend logic, multi-file architectural refactors, non-trivial algorithms, critical-path synthesis |
+| **`[🟡 High]`** | Standard × High | Non-trivial frontend state/UI architecture, API integration & contracts, complex edge-case test suites |
+| **`[🟡 Medium]`** | Standard × Medium | Routine features, standard UI components, bounded refactors, unit tests, documentation |
+| **`[🟢 Medium]`** | Fast × Medium | Structured multi-file codebase research, dependency tracing, cross-service log correlation |
+| **`[🟢 Low]`** | Fast × Low | File copies, directory scans, Cheap Eyes symbol/line discovery, simple test runs, formatting |
 
 ---
 
-## 5. Plan Mode Integration (`/plan`)
+## 3. Per-Project Thinking Profiles
 
-When writing an implementation plan:
+Projects may tune routing via an optional `.model-tier.json` at repo root or a 4-line `## Model Tier Profile` block in `AGENTS.md` / `CLAUDE.md` / `.cursorrules`:
 
-1. Display the overall recommended orchestrator tier at the top (`[🔴]`, `[🟡]`, or `[🟢]`).
-2. Tag every milestone or task with its optimal tier badge (e.g., `[🟢] Audit existing routes`, `[🔴] Design schema & auth`, `[🟡] Build UI & unit tests`).
-3. During execution, dispatch independent `[🟡]` and `[🟢]` tasks in parallel while reserving `[🔴]` for sequential critical-path architecture.
+* **`lean`**: Shift thinking down 1 notch (`XHigh` → `High`, `High` → `Medium`, `Medium` → `Low`) to maximize speed and quota.
+* **`balanced`** *(default)*: Use the Section 2 matrix as-is.
+* **`deep`**: Shift core architecture, backend, and debugging workstreams up to `High` / `XHigh`.
+* **Workstream overrides**: Optional per-domain overrides (`backend`, `frontend`, `research`, etc.) take precedence over the base profile.
 
----
-
-## 6. Customizing for Your Setup
-
-Add an optional local override block in your project's `AGENTS.md` / `CLAUDE.md` / `.cursorrules` to pin exact model IDs:
-
-```markdown
-## Model Tier Overrides
-- [🔴] Frontier: <your-high-tier-model-id>
-- [🟡] Standard: <your-mid-tier-model-id>
-- [🟢] Fast/Utility: <your-fast-model-id>
+`.model-tier.json`:
+```json
+{
+  "profile": "balanced",
+  "overrides": { "backend": "🔴 High", "frontend": "🟡 High", "research": "🟢 Medium" }
+}
 ```
+
+Or 4-line block in `AGENTS.md` / `CLAUDE.md` / `.cursorrules`:
+```markdown
+## Model Tier Profile
+- profile: balanced  # lean | balanced | deep
+- backend: [🔴 High]
+- frontend: [🟡 High]
+- research: [🟢 Medium]
+```
+
+---
+
+## 4. Plan Mode (`/plan`) Workstream Routing & Post-Approval Execution
+
+1. **Workstream Routing Table**: Start every `/plan` with a table mapping each workstream/milestone to its `[Tier Thinking]` badge and exact **live-discovered `(Model + Thinking Level)`** (adjusted by any active project profile):
+
+| Workstream / Milestone | Badge | Live-Discovered `(Model + Thinking Level)` | Execution |
+| :--- | :--- | :--- | :--- |
+| Pre-flight codebase audit | `[🟢 Low]` | `<live fast-tier model (Low)>` | Parallel / Cheap Eyes |
+| Core schema, auth & backend | `[🔴 XHigh]` | `<live frontier model (XHigh)>` | Sequential critical path |
+| API contracts & complex UI | `[🟡 High]` | `<live standard model (High)>` | Parallel isolated tracks |
+| Docs, unit tests & wiring | `[🟡 Medium]` | `<live standard model (Medium)>` | Parallel isolated tracks |
+
+2. **Main-Chat Independence**: Regardless of what model or thinking level the main chat is sitting on, once the plan is approved, the orchestrator (or a lightweight triage pass) dispatches subagents/swarm workers using those exact live `(Model + Thinking Level)` assignments.
+3. **Mid-Flight Re-Routing**: Dynamically escalate a workstream's tier or thinking level if complexity spikes or 2 attempts fail; downgrade immediately if a slice turns out trivial.
+
+---
+
+## 5. Normal Chat Every-Turn Decision Tree & Platform Adapters
+
+Apply on **every turn** outside `/plan`, in order:
+
+1. **Trivial edit (<15s, single known file)** → Execute directly in main session (skip delegation overhead).
+2. **File copy / directory scan / Cheap Eyes discovery / simple test run** → Dispatch **`[🟢 Low]`**.
+3. **Multi-file research / dependency trace / log correlation** → Dispatch **`[🟢 Medium]`** (isolated read-only context).
+4. **Routine feature / component / docs / unit tests** → Dispatch **`[🟡 Medium]`**; use **`[🟡 High]`** for non-trivial frontend, API contracts, or complex tests.
+5. **Core backend / architecture / DB / security / hard bug** → Run **`[🟢 Low]` Cheap Eyes** first for exact `file:line` targets, then dispatch **`[🔴 High]`** or **`[🔴 XHigh]`**.
+
+### Zero-Hardcoding Platform Adapters
+* **Claude Code**: Use `Agent` / `Task` with the live-discovered fast/standard/frontier model option and matching effort level; use read-only exploration subagents for `[🟢 Low]` / `[🟢 Medium]` scans.
+* **Codex / ChatGPT**: Offload scans and verification to live fast/low-effort workers; reserve live frontier/high-effort workers for architecture and hard synthesis.
+* **Cursor / Windsurf / Cline**: Switch live model + thinking selector or background agents per phase to match each `[Tier Thinking]` badge.
+* **Gemini CLI / OpenCode / Antigravity**: Inspect live tool schemas (`invoke_subagent.Model` or swarm model lists) and pass exact live `(Model + Thinking Level)` strings whenever exposed; fall back to tier aliases (`flash_lite` / `flash` / `pro`) only when exact strings are unavailable.
+* **Single-Agent Fallback**: When subagents are unavailable, still run triage, Cheap Eyes, escalation, and `/plan` routing tables to prompt manual model/thinking switches.
+
+---
+
+## 6. Core Token-Saving Protocols
+
+1. **Cheap Eyes First (`[🟢 Low]` Before `[🔴 High/XHigh]`)**: Dispatch a `[🟢 Low]` read-only worker to pinpoint exact file paths, symbols, and line ranges before reading targeted slices on `[🔴]`.
+2. **Context-Budget Trigger**: Offload any subtask reading **>5 files or >1,500 lines** to a fresh isolated subagent (`[🟢]` for discovery, `[🟡]` for bounded edits).
+3. **Parallel Fan-Out (3+ Tracks)**: When work spans **3+ independent files, modules, or tracks**, dispatch workers concurrently in isolated workspaces.
+4. **Write-to-Disk, Manifest-Only Return (5–8 Lines)**: Workers write directly to disk and run verification locally—never echoing raw file contents, large diffs, or verbose logs. Return only a **5–8 line manifest**:
+   * `[Tier Thinking]` badge + action completed
+   * Files created or modified (paths only)
+   * Verification / test exit status
+   * Blockers or open decisions (if any)
+5. **Anti-Waste Rule**: Never use `[🔴]` for directory sweeps, bulk file reads, verbose log parsing, file copies, or repetitive boilerplate.
+6. **Smart Escalation & Quota Pool Rotation**: After **2 failed attempts** on the same issue, bump tier or thinking level (`[🟢]` → `[🟡]` → `[🔴 High]` → `[🔴 XHigh]`) with exact error context. On rate-limit or quota pressure, rotate sideways to an equivalent-tier live model from another quota pool.
+7. **Post-Completion Summary**: Immediately report what was accomplished (with `[Tier Thinking]` badge), files touched, and verification outcome.
