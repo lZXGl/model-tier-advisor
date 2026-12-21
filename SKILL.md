@@ -72,12 +72,12 @@ Or 4-line block in `AGENTS.md` / `CLAUDE.md` / `.cursorrules`:
 
 1. **Workstream Routing Table**: Whenever running `/plan` or planning any multi-step task, start with a table mapping each part/milestone to its `[Tier Thinking]` badge, exact **live-discovered `(Model + Thinking Level)`** (adjusted by any active project profile), and **Sideways Failover**:
 
-| Workstream / Milestone | Badge | Live-Discovered `(Model + Thinking Level)` | Execution |
-| :--- | :--- | :--- | :--- |
-| Pre-flight codebase audit | `[🟢 Low]` | `<live fast-tier model (Low)>` | Parallel / Cheap Eyes |
-| Core schema, auth & backend | `[🔴 XHigh]` | `<live frontier model (XHigh)>` | Sequential critical path |
-| API contracts & complex UI | `[🟡 High]` | `<live standard model (High)>` | Parallel isolated tracks |
-| Docs, unit tests & wiring | `[🟡 Medium]` | `<live standard model (Medium)>` | Parallel isolated tracks |
+| Workstream / Milestone | Badge | Live-Discovered `(Model + Thinking Level)` | Sideways Failover | Execution |
+| :--- | :--- | :--- | :--- | :--- |
+| Pre-flight codebase audit | `[🟢 Low]` | `<live fast-tier model (Low)>` | `<alt fast-tier model (Low)>` | Parallel / Cheap Eyes |
+| Core schema, auth & backend | `[🔴 XHigh]` | `<live frontier model (XHigh)>` | `<alt frontier model (High)>` | Sequential critical path |
+| API contracts & complex UI | `[🟡 High]` | `<live standard model (High)>` | `<alt standard model (High)>` | Parallel isolated tracks |
+| Docs, unit tests & wiring | `[🟡 Medium]` | `<live standard model (Medium)>` | `<alt standard model (Medium)>` | Parallel isolated tracks |
 
 2. **Post-Plan Per-Part Breakdown & Override Gate**: Right after finishing the plan, immediately tell the user in chat which exact `(Model + Thinking Level)` will handle each part (e.g., *Part 1 → `<fast (Low)>`, Part 2 → `<frontier (XHigh)>`, Part 3 → `<standard (Medium)>`*) and ask if they want to swap any part's model or thinking level before execution starts. Honor any user override verbatim.
 3. **Main-Chat Independence**: Regardless of what model or thinking level the main chat is sitting on, once the plan (and any model overrides) are approved, the orchestrator (or a lightweight triage pass) dispatches subagents/swarm workers using those exact live `(Model + Thinking Level)` assignments.
